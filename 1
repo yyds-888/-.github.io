@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artisano - Handmade Marketplace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #8B5A2B;
+            --secondary-color: #D2B48C;
+            --accent-color: #A0522D;
+            --light-color: #F5F5DC;
+            --dark-color: #3E2723;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            background-color: #FAFAF5;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .hero-section {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/7e61f042b94a4caa84f2a00b61afec87~tplv-a9rns2rl98-image.image?rcl=202511081125116BF38F6353B7C34C2B2B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1765164341&x-signature=X%2BkiERjVFT6fOcjepIahVdOZWDg%3D');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+
+        .craft-card {
+            transition: all 0.3s ease;
+        }
+
+        .craft-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .craft-card img {
+            transition: transform 0.5s ease;
+        }
+
+        .craft-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .category-item {
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .artisan-story {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/7fd379dbcdd14a15adf5cf7596b93cec~tplv-a9rns2rl98-image.image?rcl=202511081125116BF38F6353B7C34C2B2B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1765164336&x-signature=k%2BZCeDH6min5L0cOB3EAwNjX%2BjQ%3D');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .testimonial-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: var(--light-color);
+        }
+
+        .footer-link {
+            color: var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Animation classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile menu */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+
+        /* Product detail modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* AI Recommendation Section */
+        .ai-recommendation {
+            background-color: #F9F5F0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Loader animation */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-section {
+                height: 70vh;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+
+        /* Cart styles */
+        .cart {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100%;
+            background-color: white;
+            box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .cart.active {
+            transform: translateX(0);
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .cart-overlay.active {
+            display: block;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Search styles */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .search-item:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header/Navigation -->
+    <header class="bg-white shadow-sm fixed w-full top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center">
+                <button id="mobile-menu-btn" class="mr-4 lg:hidden">
+                    <i class="fas fa-bars text-xl text-[#8B5A2B]"></i>
+                </button>
+                <a href="#" class="text-2xl font-bold text-[#8B5A2B] font-playfair">Artisano</a>
+            </div>
+            
+            <div class="hidden lg:flex items-center flex-1 max-w-md mx-6">
+                <div class="relative w-full">
+                    <input type="text" id="search-input" placeholder="Search handmade products..." class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#8B5A2B] focus:border-transparent">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <div id="search-results" class="search-results"></div>
+                </div>
+            </div>
+            
+            <div class="flex items-center">
+                <button id="cart-btn" class="relative mr-4 text-[#8B5A2B]">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-[#A0522D] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </button>
+                <button class="hidden lg:block px-4 py-2 rounded-full bg-[#8B5A2B] text-white hover:bg-[#A0522D] transition duration-300">Sign In</button>
+                <button class="hidden lg:block ml-2 px-4 py-2 rounded-full border border-[#8B5A2B] text-[#8B5A2B] hover:bg-[#8B5A2B] hover:text-white transition duration-300">Sign Up</button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="mobile-menu fixed top-0 left-0 h-full w-3/4 bg-white shadow-lg z-50 p-4">
+            <div class="flex justify-between items-center mb-8">
+                <a href="#" class="text-2xl font-bold text-[#8B5A2B] font-playfair">Artisano</a>
+                <button id="close-mobile-menu" class="text-gray-500">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="mb-6">
+                <div class="relative">
+                    <input type="text" placeholder="Search handmade products..." class="w-full py-2 px-4 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[#8B5A2B] focus:border-transparent">
+                    <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <nav>
+                <ul class="space-y-4">
+                    <li><a href="#" class="block py-2 px-4 hover:bg-[#F5F5DC] rounded">Home</a></li>
+                    <li><a href="#categories" class="block py-2 px-4 hover:bg-[#F5F5DC] rounded">Categories</a></li>
+                    <li><a href="#featured" class="block py-2 px-4 hover:bg-[#F5F5DC] rounded">Featured Products</a></li>
+                    <li><a href="#artisans" class="block py-2 px-4 hover:bg-[#F5F5DC] rounded">Artisan Stories</a></li>
+                    <li><a href="#" class="block py-2 px-4 hover:bg-[#F5F5DC] rounded">About Us</a></li>
+                    <li><a href="#" class="block py-2 px-4 hover:bg-[#F5F5DC] rounded">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="mt-8">
+                <button class="w-full mb-2 px-4 py-2 rounded-full bg-[#8B5A2B] text-white hover:bg-[#A0522D] transition duration-300">Sign In</button>
+                <button class="w-full px-4 py-2 rounded-full border border-[#8B5A2B] text-[#8B5A2B] hover:bg-[#8B5A2B] hover:text-white transition duration-300">Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <div id="cart" class="cart p-4">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">Your Cart</h2>
+            <button id="close-cart" class="text-gray-500">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="space-y-4">
+            <!-- Cart items will be added here dynamically -->
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-shopping-cart text-4xl mb-2"></i>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        <div class="mt-auto pt-6 border-t">
+            <div class="flex justify-between mb-4">
+                <span>Subtotal:</span>
+                <span id="cart-subtotal">$0.00</span>
+            </div>
+            <button class="w-full py-2 bg-[#8B5A2B] text-white rounded hover:bg-[#A0522D] transition duration-300">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section flex items-center justify-center text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 animate__animated animate__fadeInDown">Discover Unique Handmade Crafts</h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-2xl mx-auto animate__animated animate__fadeIn">Support artisans worldwide and find one-of-a-kind treasures crafted with passion and skill.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 animate__animated animate__fadeInUp">
+                <a href="#featured" class="px-8 py-3 bg-[#8B5A2B] text-white rounded-full hover:bg-[#A0522D] transition duration-300">Shop Now</a>
+                <a href="#categories" class="px-8 py-3 border border-white text-white rounded-full hover:bg-white hover:text-[#8B5A2B] transition duration-300">Explore Categories</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-2">Explore Our Categories</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Discover a wide range of handmade products crafted by skilled artisans from around the world.</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="category-item bg-[#F5F5DC] rounded-lg p-4 text-center cursor-pointer">
+                    <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fas fa-mug-hot text-[#8B5A2B] text-2xl"></i>
+                    </div>
+                    <h3 class="font-medium">Ceramics</h3>
+                </div>
+                
+                <div class="category-item bg-[#F5F5DC] rounded-lg p-4 text-center cursor-pointer">
+                    <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fas fa-scissors text-[#8B5A2B] text-2xl"></i>
+                    </div>
+                    <h3 class="font-medium">Textiles</h3>
+                </div>
+                
+                <div class="category-item bg-[#F5F5DC] rounded-lg p-4 text-center cursor-pointer">
+                    <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fas fa-leather text-[#8B5A2B] text-2xl"></i>
+                    </div>
+                    <h3 class="font-medium">Leather</h3>
+                </div>
+                
+                <div class="category-item bg-[#F5F5DC] rounded-lg p-4 text-center cursor-pointer">
+                    <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fas fa-tree text-[#8B5A2B] text-2xl"></i>
+                    </div>
+                    <h3 class="font-medium">Woodwork</h3>
+                </div>
+                
+                <div class="category-item bg-[#F5F5DC] rounded-lg p-4 text-center cursor-pointer">
+                    <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fas fa-gem text-[#8B5A2B] text-2xl"></i>
+                    </div>
+                    <h3 class="font-medium">Jewelry</h3>
+                </div>
+                
+                <div class="category-item bg-[#F5F5DC] rounded-lg p-4 text-center cursor-pointer">
+                    <div class="bg-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fas fa-ellipsis-h text-[#8B5A2B] text-2xl"></i>
+                    </div>
+                    <h3 class="font-medium">More</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section id="featured" class="py-16 bg-[#FAFAF5]">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold">Featured Products</h2>
+                <div class="flex space-x-2">
+                    <button id="prev-featured" class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-[#8B5A2B] hover:text-white hover:border-[#8B5A2B] transition duration-300">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button id="next-featured" class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-[#8B5A2B] hover:text-white hover:border-[#8B5A2B] transition duration-300">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Product 1 -->
+                <div class="craft-card bg-white rounded-lg overflow-hidden shadow-sm">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/pgc-image/795b82423c5d439096162846131995f9~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B" alt="Handmade Ceramic Cup" class="w-full h-full object-cover">
+                        <button class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-500 hover:text-[#8B5A2B] transition duration-300">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-500">Ceramics</span>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <span class="text-xs text-gray-500 ml-1">4.8</span>
+                            </div>
+                        </div>
+                        <h3 class="font-medium mb-1">Handmade Ceramic Cup</h3>
+                        <p class="text-[#8B5A2B] font-bold">$32.00</p>
+                        <button class="add-to-cart w-full mt-3 py-2 bg-[#8B5A2B] text-white rounded hover:bg-[#A0522D] transition duration-300" data-id="1" data-name="Handmade Ceramic Cup" data-price="32.00" data-image="https://p3-doubao-search-sign.byteimg.com/pgc-image/795b82423c5d439096162846131995f9~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="craft-card bg-white rounded-lg overflow-hidden shadow-sm">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/14b179c392824534577d9845d9d120009~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B" alt="Handmade Weave Basket" class="w-full h-full object-cover">
+                        <button class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-500 hover:text-[#8B5A2B] transition duration-300">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-500">Textiles</span>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <span class="text-xs text-gray-500 ml-1">4.6</span>
+                            </div>
+                        </div>
+                        <h3 class="font-medium mb-1">Handmade Weave Basket</h3>
+                        <p class="text-[#8B5A2B] font-bold">$45.00</p>
+                        <button class="add-to-cart w-full mt-3 py-2 bg-[#8B5A2B] text-white rounded hover:bg-[#A0522D] transition duration-300" data-id="2" data-name="Handmade Weave Basket" data-price="45.00" data-image="https://p3-doubao-search-sign.byteimg.com/labis/14b179c392824534577d9845d9d120009~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="craft-card bg-white rounded-lg overflow-hidden shadow-sm">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/48c67745860b0009797d53a37d1545d1~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B" alt="Handmade Leather Wallet" class="w-full h-full object-cover">
+                        <button class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-500 hover:text-[#8B5A2B] transition duration-300">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-500">Leather</span>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <span class="text-xs text-gray-500 ml-1">4.9</span>
+                            </div>
+                        </div>
+                        <h3 class="font-medium mb-1">Handmade Leather Wallet</h3>
+                        <p class="text-[#8B5A2B] font-bold">$68.00</p>
+                        <button class="add-to-cart w-full mt-3 py-2 bg-[#8B5A2B] text-white rounded hover:bg-[#A0522D] transition duration-300" data-id="3" data-name="Handmade Leather Wallet" data-price="68.00" data-image="https://p3-doubao-search-sign.byteimg.com/labis/48c67745860b0009797d53a37d1545d1~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="craft-card bg-white rounded-lg overflow-hidden shadow-sm">
+                    <div class="relative overflow-hidden h-64">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/7a74785179c5991226594538a164534c~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B7C34C2B2B" alt="Handmade Leather Key Wallet" class="w-full h-full object-cover">
+                        <button class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-500 hover:text-[#8B5A2B] transition duration-300">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-500">Leather</span>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <span class="text-xs text-gray-500 ml-1">4.7</span>
+                            </div>
+                        </div>
+                        <h3 class="font-medium mb-1">Leather Key Wallet</h3>
+                        <p class="text-[#8B5A2B] font-bold">$29.00</p>
+                        <button class="add-to-cart w-full mt-3 py-2 bg-[#8B5A2B] text-white rounded hover:bg-[#A0522D] transition duration-300" data-id="4" data-name="Leather Key Wallet" data-price="29.00" data-image="https://p3-doubao-search-sign.byteimg.com/labis/7a74785179c5991226594538a164534c~tplv-be4g95zd3a-image.jpeg?rk3s=9e1a8c98&x-expires=1765164334&x-signature=7R5G8h6jK9L0M1N2B3V4C5X6Z7&rcl=202511081125116BF38F6353B
